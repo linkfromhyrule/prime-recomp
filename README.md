@@ -52,7 +52,8 @@ packs the app draws icons for your own controller (R2, L2, A, ...). They follow 
    `Download` folder. **Don't extract them**: the app takes the `.zip` and `.7z` files as they are.
 2. In the app: **Settings > Import texture packs > Choose files**, and pick them. You can pick several at once (hold the first one, tap the others).
    If a pack comes in parts (`.7z.001`, `.7z.002`), pick all of its parts together.
-3. Wait until it says they are installed. Large packs can take a few minutes. The app sorts them into the right folders and turns on HD textures.
+3. Wait until it says they are installed. Large packs can take a few minutes. You can use other apps meanwhile, but don't swipe
+   this one away: some devices, the Thor too, then end the import, and you have to start it again. The app sorts them into the right folders and turns on HD textures.
 4. Delete the downloaded files. The installed textures are separate copies, so the app needs as much free space as the pack takes extracted.
 
 The next game you start uses them. The app then also draws the icons for your buttons (a folder `0 - PrimeHackDS Button Prompts`, made from packs
