@@ -52,16 +52,21 @@ The packs are archives (`.zip`, `.7z`) and must be extracted; the app can't read
 [7-Zip](https://www.7-zip.org) for `.7z`. If a download comes in parts (`.7z.001`, `.7z.002`), put all parts in one folder and extract only the `.001`
 file; 7-Zip finds the rest.
 
-### 2. Find the app's texture folder
-Open the app once first, so that the folder exists:
+### 2. Put the extracted folders on the device
+If you extracted them on a PC: connect the device by USB, choose file transfer on it, and copy the folders into its `Download` folder.
 
-`Android/data/org.primerecomp.android/files/Load/Textures/R3M/`
+**Don't copy them from the PC straight into `Android/data/org.primerecomp.android`.** The copy seems to work, but Android then keeps the app from
+reading those files, and nothing changes in the game.
 
-- **From a PC:** connect the device by USB, choose file transfer on it, and open that path in its internal storage.
-- **On the device:** most file manager apps can't open `Android/data`. Use Android's own Files app: open its side menu, choose **Prime Recomp**, then
-  `Load` > `Textures` > `R3M`.
+### 3. Copy them into the app's folder, on the device
+Open Prime Recomp once first, so that the folder exists. Then use Android's own **Files** app (most other file managers can't open this place):
 
-### 3. Copy the folders
+1. Open `Download` and select the folders (hold the first one, tap the others).
+2. Three-dot menu > **Copy to...**
+3. Open the side menu (three lines, top left), scroll down and choose **Prime Recomp**, then `Load` > `Textures` > `R3M`.
+4. Tap **Copy** and wait until the notification is gone. Packs 1 and 2 take about a minute.
+5. Delete the folders in `Download`; they are no longer needed. Until then they take the space twice, so copy pack 3 one game at a time.
+
 Copy folders, not archives. When you are done, `R3M` should look like this:
 
 ```
@@ -88,6 +93,8 @@ The app now makes one more folder in `R3M`, `0 - PrimeHackDS Button Prompts`, wi
 
 ### If something doesn't show
 - **Still Wii buttons:** packs 1 and 2 must both be there, directly in `R3M` (not `R3M/R3M`), and HD textures must be on.
+- **Still nothing:** open `R3M` in the Files app through **Prime Recomp** (step 3). If a folder looks empty there, it was copied from a PC straight into
+  `Android/data`: delete it on the PC and copy it as described above.
 - **A button you mapped as a combination** (such as L1 + Up) keeps its standard icon.
 - **No HD world textures:** pack 3 needs a graphics chip that supports BC7 textures. The Thor's does.
 - Leave "Prefetch Custom Textures" in the advanced settings off: pack 3 is far larger than the device's memory.
