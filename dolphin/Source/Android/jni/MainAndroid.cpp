@@ -699,6 +699,16 @@ Java_org_dolphinemu_dolphinemu_NativeLibrary_CheckPrimeRecompDiscCode(JNIEnv* en
 // Prime Recomp: texture packs from their archives (TexturePacks.h; TextureImport.kt runs one at a time)
 static PrimeRecomp::PackProgress s_texture_progress;
 
+static std::filesystem::path TexturePackFolder()
+{
+  return StringToPath(File::GetUserPath(D_HIRESTEXTURES_IDX) + "R3M");
+}
+
+static std::filesystem::path TexturePackStaging()
+{
+  return StringToPath(File::GetUserPath(D_LOAD_IDX) + "TextureImport");
+}
+
 JNIEXPORT jint JNICALL
 Java_org_dolphinemu_dolphinemu_NativeLibrary_InstallPrimeRecompTextures(JNIEnv* env, jclass, jintArray parts, jstring name)
 {
@@ -706,8 +716,7 @@ Java_org_dolphinemu_dolphinemu_NativeLibrary_InstallPrimeRecompTextures(JNIEnv* 
   env->GetIntArrayRegion(parts, 0, static_cast<jsize>(files.size()), files.data());
   std::string log;
   const PrimeRecomp::PackResult result = PrimeRecomp::InstallTexturePack(
-      files, GetJString(env, name), StringToPath(File::GetUserPath(D_HIRESTEXTURES_IDX) + "R3M"),
-      StringToPath(File::GetUserPath(D_LOAD_IDX) + "TextureImport"), &s_texture_progress, &log);
+      files, GetJString(env, name), TexturePackFolder(), TexturePackStaging(), &s_texture_progress, &log);
   __android_log_print(result == PrimeRecomp::PackResult::Ok ? ANDROID_LOG_INFO : ANDROID_LOG_WARN, DOLPHIN_TAG,
                       "Prime Recomp, texture pack: result %d, %s", static_cast<int>(result), log.c_str());
   return static_cast<jint>(result);
@@ -776,6 +785,9 @@ JNIEXPORT void JNICALL Java_org_dolphinemu_dolphinemu_NativeLibrary_Initialize(J
   HostThreadLock guard;
 
   UICommon::CreateDirectories();
+  // Prime Recomp: before anything reads the textures; an import cannot be running yet (HomeActivity starts one after this)
+  if (!PrimeRecomp::FinishTexturePack(TexturePackFolder(), TexturePackStaging()))
+    __android_log_print(ANDROID_LOG_WARN, DOLPHIN_TAG, "Prime Recomp: an interrupted texture import could not be completed");
   Common::RegisterMsgAlertHandler(&MsgAlert);
   DolphinAnalytics::AndroidSetGetValFunc(&GetAnalyticValue);
 

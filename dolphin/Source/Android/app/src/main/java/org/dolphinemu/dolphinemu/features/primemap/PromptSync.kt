@@ -58,6 +58,12 @@ object PromptSync {
         }
     }
 
+    /** The packs changed (TextureImport): looks at them again although the mapping is the same. */
+    fun packsChanged() {
+        executor.execute { lastLabels = null }
+        sync()
+    }
+
     /** Waits (up to `ms`) for a sync already queued, so a game that boots right after its first draw finds the files:
      *  Dolphin lists the texture folders at boot and only reloads files changed later, not new ones. */
     @JvmStatic
@@ -83,7 +89,7 @@ object PromptSync {
     }
 
     /** Redraws the prompts when the mapping, the source packs or the drawing changed. The first sync after an app
-     *  start checks the stamp (one walk over the packs); later syncs return early while the mapping is unchanged. */
+     *  start and after packsChanged checks the stamp (one walk over the packs); others return early while the mapping is unchanged. */
     private fun syncNow(user: File) {
         val r3m = File(user, R3M)
         if (!r3m.isDirectory) return

@@ -50,7 +50,12 @@ struct PackProgress
 std::string PackFileTarget(std::string_view path, std::string_view archive_name, std::string_view common);
 
 // parts: open files (descriptors, which stay the caller's), in order. All or nothing: the files are written to `staging` first (made,
-// and removed at the end), then moved into `textures`, where files of the same name are replaced.
+// and removed at the end), then moved into `textures`, where files of the same name are replaced. If the app is ended on the way,
+// FinishTexturePack completes it.
 PackResult InstallTexturePack(const std::vector<int>& parts, const std::string& archive_name, const std::filesystem::path& textures,
                               const std::filesystem::path& staging, PackProgress* progress, std::string* log);
+
+// At the start of the app, before textures are read or a pack is installed: completes an installation that was ended while its files
+// were moved, and removes what an earlier end left in `staging`. False: files could not be moved; it is tried again the next time.
+bool FinishTexturePack(const std::filesystem::path& textures, const std::filesystem::path& staging);
 }  // namespace PrimeRecomp

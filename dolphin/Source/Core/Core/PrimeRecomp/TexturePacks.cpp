@@ -33,6 +33,9 @@ namespace PrimeRecomp
 namespace
 {
 constexpr size_t BUFFER = 1 << 20;
+// What an archive may claim (its lists are read into memory; the largest pack has a few thousand files of a few GB)
+constexpr u64 MOST_FILES = 500'000;
+constexpr u64 MOST_BYTES = u64{1} << 40;
 
 // ---- reading
 
@@ -206,6 +209,8 @@ public:
         e.size = info->uncompressed_size;
       else if (!e.path.ends_with('/'))
         e.path += '/';
+      if (entries.size() == MOST_FILES)
+        return PackResult::Unsupported;
       entries.push_back(std::move(e));
     }
     return err == MZ_END_OF_LIST ? PackResult::Ok : PackResult::Damaged;
@@ -583,8 +588,8 @@ private:
     ID_NAMES = 17,
     ID_ENCODED_HEADER = 23,
   };
-  static constexpr u64 MOST_HEADER = 256 << 20;
-  static constexpr u64 MOST_FILES = 4'000'000;
+  static constexpr u64 MOST_HEADER = 64 << 20;
+  static constexpr u64 MOST_FOLDERS = 200'000;  // (one for each file in an archive that is not "solid")
 
   static bool ReadFolder(HeaderReader* h, Folder* f)
   {
@@ -660,7 +665,7 @@ private:
     if (id == ID_PACK_INFO)
     {
       pack_position = h->Number();
-      pack_sizes.resize(h->Count(h->Left()));
+      pack_sizes.resize(h->Count(std::min(MOST_FOLDERS, h->Left())));
       while ((id = h->Byte()) != ID_END && h->ok)
       {
         if (id == ID_SIZE)
@@ -683,12 +688,13 @@ private:
     {
       if (h->Byte() != ID_FOLDER)
         return false;
-      const size_t count = h->Count(h->Left());
+      const size_t count = h->Count(std::min(MOST_FOLDERS, h->Left()));
       if (h->Byte() != 0)  // (kept elsewhere: never seen)
         return false;
-      folders->resize(count);
-      for (Folder& f : *folders)
+      // (one by one: a false count ends at the end of the header, before it costs memory)
+      for (size_t i = 0; i < count; i++)
       {
+        Folder& f = folders->emplace_back();
         if (!ReadFolder(h, &f))
         {
           m_unsupported |= !f.supported;
@@ -1073,7 +1079,50 @@ bool MoveInto(const fs::path& from, const fs::path& to)
   }
   return true;
 }
+
+// Whether MoveInto can work: no file where a folder of the same name has to go, or the other way round
+bool CanMoveInto(const fs::path& from, const fs::path& to)
+{
+  std::error_code error;
+  for (fs::directory_iterator it(from, error), end; !error && it != end; it.increment(error))
+  {
+    std::error_code ignored;
+    const fs::path target = to / it->path().filename();
+    if (!fs::exists(target, ignored))
+      continue;
+    const bool folder = fs::is_directory(it->path(), ignored);
+    if (folder != fs::is_directory(target, ignored) || (folder && !CanMoveInto(it->path(), target)))
+      return false;
+  }
+  return !error;
+}
+
+// In the staging folder: the pack's files, and a mark that all of them are there
+constexpr const char* STAGED_FILES = "files";
+constexpr const char* STAGED_MARK = "complete";
+
+bool WriteMark(const fs::path& path)
+{
+#ifdef _WIN32
+  std::FILE* f = _wfopen(path.c_str(), L"wb");
+#else
+  std::FILE* f = std::fopen(path.c_str(), "wb");
+#endif
+  return f && std::fclose(f) == 0;
+}
 }  // namespace
+
+bool FinishTexturePack(const fs::path& textures, const fs::path& staging)
+{
+  std::error_code error;
+  const fs::path staged = staging / STAGED_FILES;
+  if (fs::exists(staging / STAGED_MARK, error) && fs::exists(staged, error) && !MoveInto(staged, textures))
+    return false;  // (the rest stays there, for the next time)
+  // The mark last: ended in here, what is left of the files is nothing or empty folders
+  fs::remove_all(staged, error);
+  fs::remove_all(staging, error);
+  return true;
+}
 
 std::string PackFileTarget(std::string_view path, std::string_view archive_name, std::string_view common)
 {
@@ -1167,6 +1216,8 @@ PackResult InstallTexturePack(const std::vector<int>& parts, const std::string& 
       target.clear();  // (the same name twice)
     if (!target.empty())
     {
+      if (e.size > MOST_BYTES - bytes)
+        return PackResult::Damaged;  // (and the sums below cannot overflow)
       bytes += e.size;
       files++;
       folders.insert(target.substr(0, target.find('/')));
@@ -1181,8 +1232,10 @@ PackResult InstallTexturePack(const std::vector<int>& parts, const std::string& 
   progress->total = bytes;
 
   std::error_code error;
-  fs::remove_all(staging, error);  // (left by an app that was ended)
-  fs::create_directories(staging, error);
+  FinishTexturePack(textures, staging);  // (left by an app that was ended)
+  fs::remove_all(staging, error);
+  const fs::path staged = staging / STAGED_FILES;
+  fs::create_directories(staged, error);
   if (!error)
     fs::create_directories(textures, error);
   if (error)
@@ -1198,13 +1251,18 @@ PackResult InstallTexturePack(const std::vector<int>& parts, const std::string& 
   }
   if (result == PackResult::Ok)
   {
-    Installer installer(std::move(targets), staging, progress);
+    Installer installer(std::move(targets), staged, progress);
     result = archive->Extract(&installer);
   }
   if (result == PackResult::Ok && static_cast<u64>(progress->files) != files)
     result = PackResult::Damaged;
-  if (result == PackResult::Ok && !MoveInto(staging, textures))
+  if (result == PackResult::Ok && !CanMoveInto(staged, textures))
     result = PackResult::WriteError;
+  // From the mark on the pack counts as installed: if the app is ended while the files are moved, FinishTexturePack moves the rest
+  if (result == PackResult::Ok && !WriteMark(staging / STAGED_MARK))
+    result = PackResult::WriteError;
+  if (result == PackResult::Ok)
+    return FinishTexturePack(textures, staging) ? PackResult::Ok : PackResult::WriteError;
   fs::remove_all(staging, error);
   return result;
 }

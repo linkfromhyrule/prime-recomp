@@ -13,6 +13,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import org.dolphinemu.dolphinemu.NativeLibrary
 import org.dolphinemu.dolphinemu.R
+import org.dolphinemu.dolphinemu.features.primemap.PromptSync
 import kotlin.concurrent.thread
 
 /**
@@ -65,7 +66,15 @@ object TextureImport {
     }
 
     /** A pack: an archive, or the parts of one */
-    private class Pack(val name: String, val parts: List<Pair<Int, Uri>>)
+    private class Pack(val name: String, val parts: List<Pair<Int, Uri>>) {
+        /** Its open files; null: one of them cannot be opened */
+        var files: List<ParcelFileDescriptor>? = null
+
+        fun close() {
+            files?.forEach { it.close() }
+            files = null
+        }
+    }
 
     /** Main thread, while the app is in front */
     fun start(context: Context, uris: List<Uri>) {
@@ -81,12 +90,19 @@ object TextureImport {
             var last = Status("", 1, 1)
             var installed = false
             val lines = ArrayList<String>()
+            var packs = emptyList<Pack>()
             try {
-                val packs = group(uris.map { nameOf(app, it) to it })
+                packs = group(uris.map { nameOf(app, it) to it })
+                // All at once, at the beginning: the picker's permission to read them ends with the activity, the import does not
+                for (pack in packs) {
+                    if (!cancelled)
+                        open(app, pack)
+                }
                 for ((i, pack) in packs.withIndex()) {
                     last = Status(pack.name, i + 1, packs.size)
                     mutableStatus.postValue(last)
-                    val result = if (cancelled) Result.CANCELLED else install(app, pack)
+                    val result = if (cancelled) Result.CANCELLED else install(pack)
+                    pack.close()
                     installed = installed || result == Result.OK
                     lines += describe(app, pack.name, result)
                     if (result == Result.CANCELLED)
@@ -95,7 +111,11 @@ object TextureImport {
             } catch (e: Exception) {
                 Log.w(TAG, "texture import failed", e)
                 lines += describe(app, last.name, Result.READ_ERROR)
+            } finally {
+                packs.forEach { it.close() }
             }
+            if (installed)
+                PromptSync.packsChanged()
             busy = false
             mutableStatus.postValue(Status(last.name, last.number, last.count, lines.joinToString("\n\n"), installed))
             Handler(Looper.getMainLooper()).post { PreparationService.workDone() }
@@ -115,20 +135,23 @@ object TextureImport {
         return packs.values.toList()
     }
 
-    private fun install(context: Context, pack: Pack): Result {
-        if (pack.parts.map { it.first } != (1..pack.parts.size).toList())
-            return Result.INCOMPLETE // (a missing last part shows when it is read)
+    private fun open(context: Context, pack: Pack) {
         val files = ArrayList<ParcelFileDescriptor>()
         try {
             for ((_, uri) in pack.parts)
-                files += context.contentResolver.openFileDescriptor(uri, "r") ?: return Result.READ_ERROR
-            return Result.entries[NativeLibrary.InstallPrimeRecompTextures(files.map { it.fd }.toIntArray(), pack.name)]
+                files += context.contentResolver.openFileDescriptor(uri, "r") ?: throw java.io.IOException("no file")
+            pack.files = files
         } catch (e: Exception) { // (the file is gone, or its app does not give it)
             Log.w(TAG, "${pack.name}: $e")
-            return Result.READ_ERROR
-        } finally {
             files.forEach { it.close() }
         }
+    }
+
+    private fun install(pack: Pack): Result {
+        if (pack.parts.map { it.first } != (1..pack.parts.size).toList())
+            return Result.INCOMPLETE // (a missing last part shows when it is read)
+        val files = pack.files ?: return Result.READ_ERROR
+        return Result.entries[NativeLibrary.InstallPrimeRecompTextures(files.map { it.fd }.toIntArray(), pack.name)]
     }
 
     private fun describe(context: Context, name: String, result: Result): String {
