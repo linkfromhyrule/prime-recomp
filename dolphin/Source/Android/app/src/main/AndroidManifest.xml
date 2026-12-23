@@ -1,0 +1,182 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false"/>
+    <uses-feature
+        android:name="android.hardware.sensor.accelerometer"
+        android:required="false"/>
+    <uses-feature
+        android:name="android.hardware.sensor.gyroscope"
+        android:required="false"/>
+    <uses-feature
+        android:name="android.hardware.gamepad"
+        android:required="false"/>
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false"/>
+
+    <uses-feature android:glEsVersion="0x00030000"/>
+
+    <!-- Prime Recomp: only what the Trilogy needs. Not asked for: the network (no online features, analytics off),
+         storage (the disc comes through the document picker, the user folder is the app's own, never /sdcard/dolphin-emu),
+         the microphone (Wii Speak) and Android TV's channel data. -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- The first compile (~20 min) goes on when the player leaves the app (paused while the screen is off):
+         ui/specimen/PreparationService. No notification permission is asked for (user, 2026-12-10). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <!-- (a library adds these back: removed from the merged manifest) -->
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" tools:node="remove"/>
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" tools:node="remove"/>
+
+    <application
+        android:name=".DolphinApplication"
+        android:label="@string/app_name_suffixed"
+        android:icon="@mipmap/ic_launcher"
+        android:requestLegacyExternalStorage="true"
+        android:preserveLegacyExternalStorage="true"
+        android:enableOnBackInvokedCallback="false"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/backup_rules_api_31"
+        android:supportsRtl="true"
+        android:isGame="true"
+        android:banner="@drawable/banner_tv"
+        android:hasFragileUserData="true">
+        <meta-data
+            android:name="android.max_aspect"
+            android:value="2.1"/>
+        <profileable
+            android:shell="true"
+            tools:targetApi="29" />
+
+        <!-- Dolphin's list of games: a shortcut of the app's icon -->
+        <activity
+            android:name=".ui.main.MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Dolphin.Splash.Main"/>
+
+        <activity
+            android:name=".ui.specimen.HomeActivity"
+            android:exported="true"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|touchscreen"
+            android:theme="@style/Theme.Dolphin.Splash.Home">
+
+            <!-- This intentfilter marks this Activity as the one that gets launched from Home screen. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- Prime Recomp: on a TV too (was Dolphin's TV list of games) -->
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.main.TvMainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Dolphin.Splash.TV"/>
+
+        <activity
+            android:name=".features.settings.ui.SettingsActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize"
+            android:theme="@style/Theme.Dolphin.Main"
+            android:label="@string/settings"/>
+
+        <activity
+            android:name=".features.cheats.ui.CheatsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Dolphin.Main"
+            android:label="@string/cheats"/>
+
+        <activity
+            android:name=".activities.EmulationActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Dolphin.Main"
+            android:preferMinimalPostProcessing="true"/>
+
+        <activity
+            android:name=".activities.CustomFilePickerActivity"
+            android:exported="false"
+            android:label="@string/app_name_suffixed"
+            android:theme="@style/Theme.Dolphin.FilePicker">
+
+            <intent-filter>
+                <action android:name="android.intent.action.GET_CONTENT"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".activities.AppLinkActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data
+                    android:host="@string/host"
+                    android:scheme="@string/scheme"/>
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".activities.ConvertActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Dolphin.Main" />
+
+        <activity
+            android:name=".activities.UserDataActivity"
+            android:exported="false"
+            android:label="@string/user_data_submenu"
+            android:theme="@style/Theme.Dolphin.Main" />
+
+        <activity
+            android:name=".features.riivolution.ui.RiivolutionBootActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Dolphin.Main" />
+
+        <service
+            android:name=".ui.specimen.PreparationService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"/>
+
+        <service
+            android:name=".services.SyncChannelJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
+
+        <service
+            android:name=".services.SyncProgramsJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.filesprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/nnf_provider_paths"/>
+        </provider>
+
+        <provider
+            android:name=".features.DocumentProvider"
+            android:authorities="${applicationId}.user"
+            android:grantUriPermissions="true"
+            android:exported="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS"
+            android:enabled="@bool/enableDocumentProvider">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
+    </application>
+
+</manifest>

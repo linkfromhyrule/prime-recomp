@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="external" path="."/>
+
+    <exclude domain="external" path="./Cache/"/>
+    <!-- Prime Recomp: compiled game code, big, and made again from the disc -->
+    <exclude domain="external" path="./PrimeRecomp/"/>
+</full-backup-content>

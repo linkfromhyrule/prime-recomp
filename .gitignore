@@ -1,0 +1,15 @@
+# game files and everything made from them: never commit
+extract/
+*.dol
+*.rso
+*.rel
+*.sel
+*.wbfs
+*.iso
+*.rvz
+dolphin/Data/Sys/PrimeRecomp/
+# tools and libraries (see README.md, Building), signing keys
+dl/
+*.jks
+*.keystore
+__pycache__/
