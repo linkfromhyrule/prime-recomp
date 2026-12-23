@@ -521,6 +521,21 @@ object NativeLibrary {
     @JvmStatic
     external fun CheckPrimeRecompDiscCode(path: String): Int
 
+    /**
+     * Prime Recomp: installs a texture pack into the game's texture folder (TexturePacks.h). parts: descriptors of the open archive or
+     * its parts, in order. Takes up to some minutes: not on the main thread. One at a time. The results: PackResult.
+     */
+    @JvmStatic
+    external fun InstallPrimeRecompTextures(parts: IntArray, name: String): Int
+
+    /** Of the installation now, or else the last one: bytes written, bytes in all, textures written, bytes of storage missing */
+    @JvmStatic
+    external fun GetPrimeRecompTextureProgress(): LongArray
+
+    /** true: ends the installation now, and those that begin until it is false again */
+    @JvmStatic
+    external fun CancelPrimeRecompTextures(cancel: Boolean)
+
     @JvmStatic
     fun IsEmulatingWii(): Boolean {
         checkGameMetadataValid()

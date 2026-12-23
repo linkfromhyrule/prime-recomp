@@ -773,7 +773,10 @@ if(ANDROID AND CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
     PrimeRecomp/Sampler.h
     PrimeRecomp/Sounds.cpp
     PrimeRecomp/Sounds.h
+    PrimeRecomp/TexturePacks.cpp
+    PrimeRecomp/TexturePacks.h
   )
+  target_link_libraries(core PRIVATE LibLZMA::LibLZMA MINIZIP::minizip-ng)
   set_source_files_properties(PrimeRecomp/EmbeddedBitcode.cpp PROPERTIES
     COMPILE_DEFINITIONS "PHR_BC_FILE=\"${PHR_BC_FILE}\"" OBJECT_DEPENDS "${PHR_BC_FILE}" SKIP_PRECOMPILE_HEADERS ON)
   # (no FMA contraction in anything that includes the semantics' headers: the linker keeps one copy of each inline)

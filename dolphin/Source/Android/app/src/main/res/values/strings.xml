@@ -449,6 +449,26 @@
     <string name="prime_crash_unknown">no reason recorded</string>
     <string name="prime_home_resolution_even">At 2x, some objects in Metroid Prime 3 cannot be scanned from a distance. 3x or Native avoids it.</string>
     <string name="prime_home_hd_textures">HD textures</string>
+    <string name="prime_home_import_textures">Import texture packs</string>
+    <string name="prime_textures_intro">Choose the texture packs you downloaded, as they are: .zip, .7z, or all parts of a pack that comes in parts (.7z.001, .7z.002). You can choose several files at once.\n\nFor icons of your own controller\'s buttons in the games, import both the HD interface pack and the controller icons.</string>
+    <string name="prime_textures_choose">Choose files</string>
+    <string name="prime_textures_installing">Installing textures</string>
+    <string name="prime_textures_of">%1$s (%2$d of %3$d)</string>
+    <plurals name="prime_textures_ok">
+        <item quantity="one">%1$s: installed, %2$d texture.</item>
+        <item quantity="other">%1$s: installed, %2$d textures.</item>
+    </plurals>
+    <string name="prime_textures_on">HD textures are on. You can delete the downloaded files.</string>
+    <string name="prime_textures_cancelled">%1$s: cancelled. Nothing of it was installed.</string>
+    <string name="prime_textures_not_an_archive">%1$s: not a .zip or .7z file. Choose the pack as you downloaded it.</string>
+    <string name="prime_textures_incomplete">%1$s: a part of it is missing. If it comes in parts (.001, .002), choose all of them together; otherwise download it again.</string>
+    <string name="prime_textures_damaged">%1$s: the file is damaged. Download it again.</string>
+    <string name="prime_textures_unsupported">%1$s: it has a password, or is packed in a way the app cannot read.</string>
+    <string name="prime_textures_none">%1$s: no textures for the Trilogy found in it.</string>
+    <string name="prime_textures_no_storage">%1$s: the storage is full. Free up some space, then try again.</string>
+    <string name="prime_textures_storage_short">%1$s: needs %2$d MB more free storage. Free up some space, then try again.</string>
+    <string name="prime_textures_read_error">%1$s: the file could not be read. If it is in a cloud folder, download it to the device first.</string>
+    <string name="prime_textures_write_error">%1$s: the textures could not be saved.</string>
     <string name="prime_home_music">Music</string>
     <string name="prime_home_on">On</string>
     <string name="prime_home_off">Off</string>

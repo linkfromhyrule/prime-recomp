@@ -144,7 +144,7 @@ object GamePreparation {
                 watchScreen(app, false)
                 serviceRun = -1
                 // (one that has not reached onStartCommand yet sees busy false there, and stops itself)
-                service?.workDone()
+                PreparationService.workDone()
             }
         }
     }

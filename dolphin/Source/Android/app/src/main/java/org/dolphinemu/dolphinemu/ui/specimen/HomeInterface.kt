@@ -85,6 +85,7 @@ class HomeInterface(private val context: Context, stage: FrameLayout, private va
         fun onScan()
         fun onResolution()
         fun onHdTextures()
+        fun onImportTextures()
         fun onMusic()
         fun onControls()
         fun onCheckGames()
@@ -160,7 +161,8 @@ class HomeInterface(private val context: Context, stage: FrameLayout, private va
     private val settingsPane = pane(
         16, heading(context.getString(R.string.prime_home_settings)),
         column(
-            SETTINGS_WIDTH, 44, resolutionButton, hdButton, musicButton,
+            SETTINGS_WIDTH, 39, 5, resolutionButton, hdButton,
+            button(R.string.prime_home_import_textures) { actions.onImportTextures() }, musicButton,
             button(R.string.prime_home_controls) { actions.onControls() },
             button(R.string.prime_home_change_disc) { actions.onChooseDisc() },
             button(R.string.prime_home_check_games) { actions.onCheckGames() },
@@ -175,7 +177,7 @@ class HomeInterface(private val context: Context, stage: FrameLayout, private va
         text(context.getString(R.string.prime_home_about_text), 15).apply { setLineHeight(px(21)) },
         text(context.getString(R.string.prime_home_version, BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH.take(10)), 14, Ink.QUIET),
         column(
-            SETTINGS_WIDTH, 44, button(R.string.prime_home_licenses) { actions.onLicenses() },
+            SETTINGS_WIDTH, 44, 6, button(R.string.prime_home_licenses) { actions.onLicenses() },
             button(R.string.prime_home_dolphin_about) { actions.onDolphinAbout() }, aboutBack
         )
     )
@@ -421,11 +423,11 @@ class HomeInterface(private val context: Context, stage: FrameLayout, private va
     private fun button(@StringRes label: Int, action: () -> Unit) = MenuButton(false).apply { setUp(label, false, action) }
 
     /** Buttons under each other, of one size */
-    private fun column(width: Int, height: Int, vararg buttons: MenuButton) = LinearLayout(context).apply {
+    private fun column(width: Int, height: Int, gap: Int, vararg buttons: MenuButton) = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         clipChildren = false
         for ((i, b) in buttons.withIndex())
-            addView(b, LinearLayout.LayoutParams(px(width), px(height)).apply { topMargin = if (i == 0) 0 else px(6) })
+            addView(b, LinearLayout.LayoutParams(px(width), px(height)).apply { topMargin = if (i == 0) 0 else px(gap) })
     }
 
     private fun rows(rows: List<GameRow>) = LinearLayout(context).apply {

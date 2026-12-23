@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."; SRC=$(pwd -W); PUB=${2:-$SRC/pub}; MSG=${1:?commit mess
 NAME=linkfromhyrule; MAIL=364451073+linkfromhyrule@users.noreply.github.com
 FILES="LICENSE README.md .gitattributes licenses runner design/fonts design/enemy/scene.html design/enemy/cdp.mjs design/speedtest/Etc.java
  tools/android_build.sh tools/make_assets.mjs tools/make_public.sh tools/public tools/apktag.py tools/jnicheck.py tools/codehash.py tools/wiiextract.py
- tools/dolinfo.py tools/ppcscan.py tools/rsolink.py tools/cmpfuncs.py tools/recomp tools/harness tools/shaders"
+ tools/texture_packs tools/dolinfo.py tools/ppcscan.py tools/rsolink.py tools/cmpfuncs.py tools/recomp tools/harness tools/shaders"
 [ -z "$(git status --porcelain -uno)$(git -C dolphin status --porcelain -uno --ignore-submodules=all)" ] || { echo "commit first"; exit 1; }
 [ -d "$PUB/.git" ] || git init -q -b main "$PUB"
 p() { git -C "$PUB" "$@"; }

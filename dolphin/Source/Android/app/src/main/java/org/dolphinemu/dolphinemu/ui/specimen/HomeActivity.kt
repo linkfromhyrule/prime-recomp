@@ -22,6 +22,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -123,6 +125,11 @@ class HomeActivity : AppCompatActivity(), HomeInterface.Actions, Choreographer.F
         }
     }
 
+    private val chooseTextures = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
+        if (uris.isNotEmpty())
+            AfterDirectoryInitializationRunner().runWithLifecycle(this) { TextureImport.start(this, uris) }
+    }
+
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
@@ -212,6 +219,7 @@ class HomeActivity : AppCompatActivity(), HomeInterface.Actions, Choreographer.F
             lab.setCreatures(it["pirate"]?.let(::Skeleton), it["parasite"]?.let(::Skeleton), it["metroid"]?.let(::Skeleton))
             renderer.setCreatures(it)
         }
+        TextureImport.status.observe(this, ::showImport)
         GamePreparation.soundsMade.observe(this) { sound.filesMade() }
         sound.enabled = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(KEY_MUSIC, true)
         addGameListShortcut()
@@ -282,6 +290,7 @@ class HomeActivity : AppCompatActivity(), HomeInterface.Actions, Choreographer.F
     override fun onDestroy() {
         super.onDestroy()
         sound.release()
+        importWindow?.dialog?.dismiss()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -584,12 +593,14 @@ class HomeActivity : AppCompatActivity(), HomeInterface.Actions, Choreographer.F
         renderer.frame = frame
         picture.requestRender()
 
-        val busy = scene.state == State.PREPARING || scene.state == State.READING
+        val busy = scene.state == State.PREPARING || scene.state == State.READING || TextureImport.busy
         val kept = window.attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0
         if (busy && !kept)
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else if (!busy && kept)
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        importWindow?.show(TextureImport.progress)
 
         val path = disc
         // (the game before may still be ending: the picture stays black until then)
@@ -696,6 +707,67 @@ class HomeActivity : AppCompatActivity(), HomeInterface.Actions, Choreographer.F
 
     override fun onHdTextures() = changeSettings {
         BooleanSetting.GFX_HIRES_TEXTURES.setBoolean(it, !BooleanSetting.GFX_HIRES_TEXTURES.boolean)
+    }
+
+    /** What to choose, then the picker */
+    override fun onImportTextures() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.prime_home_import_textures)
+            .setMessage(R.string.prime_textures_intro)
+            .setPositiveButton(R.string.prime_textures_choose) { _, _ -> chooseTextures.launch(arrayOf("*/*")) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** The window of a running import */
+    private class ImportWindow(val dialog: AlertDialog, private val bar: ProgressBar) {
+        fun show(progress: Float) {
+            bar.isIndeterminate = progress < 0
+            bar.progress = (progress * bar.max).toInt()
+        }
+    }
+
+    private var importWindow: ImportWindow? = null
+
+    private fun showImport(status: TextureImport.Status?) {
+        if (status == null)
+            return
+        if (status.message == null) {
+            val window = importWindow ?: run {
+                val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000 }
+                val side = (24 * resources.displayMetrics.density).toInt()
+                val box = LinearLayout(this).apply {
+                    setPadding(side, side / 2, side, 0)
+                    addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+                }
+                val dialog = AlertDialog.Builder(this)
+                    .setTitle(R.string.prime_textures_installing)
+                    .setMessage("")
+                    .setView(box)
+                    .setCancelable(false)
+                    .setNegativeButton(R.string.cancel) { _, _ -> TextureImport.cancel() }
+                    .show()
+                ImportWindow(dialog, bar).also { importWindow = it }
+            }
+            window.dialog.setMessage(
+                if (status.count > 1) getString(R.string.prime_textures_of, status.name, status.number, status.count) else status.name
+            )
+            return
+        }
+        importWindow?.dialog?.dismiss()
+        importWindow = null
+        var message = status.message
+        if (status.installed) {
+            // (they were installed to be seen)
+            changeSettings { BooleanSetting.GFX_HIRES_TEXTURES.setBoolean(it, true) }
+            message += "\n\n" + getString(R.string.prime_textures_on)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.prime_home_import_textures)
+            .setMessage(message)
+            .setPositiveButton(R.string.ok) { _, _ -> TextureImport.seen() }
+            .setOnCancelListener { TextureImport.seen() }
+            .show()
     }
 
     override fun onControls() = AfterDirectoryInitializationRunner().runWithLifecycle(this) {

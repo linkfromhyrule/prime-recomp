@@ -47,57 +47,37 @@ packs the app draws icons for your own controller (R2, L2, A, ...). They follow 
 [interface]: https://forums.dolphin-emu.org/Thread-metroid-prime-trilogy-hd-interface-texture-pack
 [world]: https://forums.dolphin-emu.org/Thread-another-metroid-prime-1-2-3-or-trilogy-hd-texture-pack-ai
 
-### 1. Extract the downloads
-The packs are archives (`.zip`, `.7z`) and must be extracted; the app can't read them as they are. A PC is easiest: right-click > Extract, or
-[7-Zip](https://www.7-zip.org) for `.7z`. If a download comes in parts (`.7z.001`, `.7z.002`), put all parts in one folder and extract only the `.001`
-file; 7-Zip finds the rest.
+### Installing them
+1. Download the packs, on the device or on a PC. From a PC, connect the device by USB, choose file transfer on it, and copy the files into its
+   `Download` folder. **Don't extract them**: the app takes the `.zip` and `.7z` files as they are.
+2. In the app: **Settings > Import texture packs > Choose files**, and pick them. You can pick several at once (hold the first one, tap the others).
+   If a pack comes in parts (`.7z.001`, `.7z.002`), pick all of its parts together.
+3. Wait until it says they are installed. Large packs take some minutes. The app sorts them into the right folders and turns on HD textures.
+4. Delete the downloaded files. The installed textures are separate copies, so the app needs as much free space as the pack takes extracted.
 
-### 2. Put the extracted folders on the device
-If you extracted them on a PC: connect the device by USB, choose file transfer on it, and copy the folders into its `Download` folder.
+The next game you start uses them. The app then also draws the icons for your buttons (a folder `0 - PrimeHackDS Button Prompts`, made from packs
+1 and 2).
 
-**Don't copy them from the PC straight into `Android/data/org.primerecomp.android`.** The copy seems to work, but Android then keeps the app from
-reading those files, and nothing changes in the game.
+### If something doesn't show
+- **Still Wii buttons:** packs 1 and 2 must both be installed, and **Settings > HD textures** must be on. If a game was running, close it and start it
+  again.
+- **A button you mapped as a combination** (such as L1 + Up) keeps its standard icon.
+- **No HD world textures:** pack 3 needs a graphics chip that supports BC7 textures. The Thor's does.
+- Leave "Prefetch Custom Textures" in the advanced settings off: pack 3 is far larger than the device's memory.
 
-### 3. Copy them into the app's folder, on the device
-Open Prime Recomp once first, so that the folder exists. Then use Android's own **Files** app (most other file managers can't open this place):
-
-1. Open `Download` and select the folders (hold the first one, tap the others).
-2. Three-dot menu > **Copy to...**
-3. Open the side menu (three lines, top left), scroll down and choose **Prime Recomp**, then `Load` > `Textures` > `R3M`.
-4. Tap **Copy** and wait until the notification is gone. Packs 1 and 2 take about a minute.
-5. Delete the folders in `Download`; they are no longer needed. Until then they take the space twice, so copy pack 3 one game at a time.
-
-Copy folders, not archives. When you are done, `R3M` should look like this:
+### By hand, and removing packs
+The textures are in `Load/Textures/R3M`. To get there, open Android's own **Files** app, its side menu, and **Prime Recomp**. Delete a pack's folder
+there to remove it, or copy extracted folders into it. If a texture is in several folders, the first folder in alphabetical order wins:
 
 ```
 Load/Textures/R3M/
     0EXTRA - PrimeHack Controller Button Icons/    from pack 2
     1MAIN - HD Interface Pack/                     from pack 1
     1MAIN - HD Texts/                              from pack 1
-    2HD - Prime 1/                                 from pack 3 (you choose this name)
-    2HD - Prime 2/                                 from pack 3
-    2HD - Prime 3/                                 from pack 3
+    2HD - Prime 1/  (also 2 and 3)                 from pack 3
 ```
 
-- **Pack 1** has an `R3M` folder: copy what is **inside** it. Its `Extras` folder is optional.
-- **Pack 2** has its `R3M` folder under `Load/Texture`: copy what is inside that one. Its `Config` folder is not needed.
-- **Pack 3:** put the extracted folder of each game **inside `R3M`** and rename it as shown. This differs from the author's instructions on
-  purpose: if a texture is in several packs, the first folder in alphabetical order wins, and with these names the sharp HUD and the button icons
-  win over the world textures.
-- Keep the words "Interface" and "Controller" in the names of the folders from packs 1 and 2: the app finds them by these words.
-
-### 4. Turn them on
-On the start screen: **Settings > HD textures: On**. Then start a game. If it was running, close it and start it again.
-
-The app now makes one more folder in `R3M`, `0 - PrimeHackDS Button Prompts`, with the icons for your buttons. To have them drawn again, delete it.
-
-### If something doesn't show
-- **Still Wii buttons:** packs 1 and 2 must both be there, directly in `R3M` (not `R3M/R3M`), and HD textures must be on.
-- **Still nothing:** open `R3M` in the Files app through **Prime Recomp** (step 3). If a folder looks empty there, it was copied from a PC straight into
-  `Android/data`: delete it on the PC and copy it as described above.
-- **A button you mapped as a combination** (such as L1 + Up) keeps its standard icon.
-- **No HD world textures:** pack 3 needs a graphics chip that supports BC7 textures. The Thor's does.
-- Leave "Prefetch Custom Textures" in the advanced settings off: pack 3 is far larger than the device's memory.
+Don't copy files from a PC straight into `Android/data/org.primerecomp.android`: Android then keeps the app from reading them.
 
 ## How it works
 - `runner/translator/`: finds the functions of each executable (four DOLs and 165 RSO modules) and translates PowerPC to LLVM IR.

@@ -18,7 +18,7 @@ import androidx.core.app.ServiceCompat
 import org.dolphinemu.dolphinemu.R
 
 /**
- * Prime Recomp: keeps the process going while GamePreparation works (the first compile takes ~20 min) when the player leaves the
+ * Prime Recomp: keeps the process going while GamePreparation (the first compile takes ~20 min) or TextureImport works when the player leaves the
  * app: a foreground service. It does no work itself. No wake lock: the work pauses while the screen is off (GamePreparation). The app does not ask for
  * the notification permission (user, 2026-12-10), so its notification shows only where Android lists running apps.
  */
@@ -38,11 +38,11 @@ class PreparationService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (!GamePreparation.busy) { // (done meanwhile: Android wants startForeground in any case once asked)
+        if (!GamePreparation.busy && !TextureImport.busy) { // (done meanwhile: Android wants startForeground in any case once asked)
             stop()
             return START_NOT_STICKY
         }
-        GamePreparation.service = this // (GamePreparation calls workDone at the end; both on the main thread)
+        GamePreparation.service = this // (workDone comes at the end; both on the main thread)
         return START_NOT_STICKY // (should the process die, the next start of the app goes on with the work)
     }
 
@@ -53,9 +53,6 @@ class PreparationService : Service() {
             GamePreparation.service = null
         super.onDestroy()
     }
-
-    /** Main thread: the work is over */
-    fun workDone() = stop()
 
     private fun stop() {
         if (GamePreparation.service === this)
@@ -87,6 +84,12 @@ class PreparationService : Service() {
         private const val TAG = "PrimeRecomp"
         private const val CHANNEL = "prime_recomp_prepare"
         private const val NOTIFICATION = 7001
+
+        /** Main thread: GamePreparation's or TextureImport's work is over */
+        fun workDone() {
+            if (!GamePreparation.busy && !TextureImport.busy)
+                GamePreparation.service?.stop()
+        }
 
         /** While the app is in front (Android 12+ does not start one from the background); GamePreparation.keepRunning */
         fun start(context: Context) {

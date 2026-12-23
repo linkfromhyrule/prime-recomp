@@ -24,6 +24,7 @@
 #include "Common/CommonTypes.h"
 #include "Common/Event.h"
 #include "Common/FileUtil.h"
+#include "Common/StringUtil.h"
 #include "Common/Flag.h"
 #include "Common/IOFile.h"
 #include "Common/IniFile.h"
@@ -53,6 +54,7 @@
 #include "Core/PrimeRecomp/Creatures.h"
 #include "Core/PrimeRecomp/ShaderMaterials.h"
 #include "Core/PrimeRecomp/Sounds.h"
+#include "Core/PrimeRecomp/TexturePacks.h"
 #include "Core/State.h"
 #include "Core/System.h"
 
@@ -692,6 +694,40 @@ Java_org_dolphinemu_dolphinemu_NativeLibrary_CheckPrimeRecompDiscCode(JNIEnv* en
   const PrimeRecomp::DiscCode code = PrimeRecomp::CheckDiscCode(GetJString(env, path));
   __android_log_print(ANDROID_LOG_INFO, DOLPHIN_TAG, "Prime Recomp, disc code: %d", static_cast<int>(code));
   return static_cast<jint>(code);
+}
+
+// Prime Recomp: texture packs from their archives (TexturePacks.h; TextureImport.kt runs one at a time)
+static PrimeRecomp::PackProgress s_texture_progress;
+
+JNIEXPORT jint JNICALL
+Java_org_dolphinemu_dolphinemu_NativeLibrary_InstallPrimeRecompTextures(JNIEnv* env, jclass, jintArray parts, jstring name)
+{
+  std::vector<int> files(env->GetArrayLength(parts));
+  env->GetIntArrayRegion(parts, 0, static_cast<jsize>(files.size()), files.data());
+  std::string log;
+  const PrimeRecomp::PackResult result = PrimeRecomp::InstallTexturePack(
+      files, GetJString(env, name), StringToPath(File::GetUserPath(D_HIRESTEXTURES_IDX) + "R3M"),
+      StringToPath(File::GetUserPath(D_LOAD_IDX) + "TextureImport"), &s_texture_progress, &log);
+  __android_log_print(result == PrimeRecomp::PackResult::Ok ? ANDROID_LOG_INFO : ANDROID_LOG_WARN, DOLPHIN_TAG,
+                      "Prime Recomp, texture pack: result %d, %s", static_cast<int>(result), log.c_str());
+  return static_cast<jint>(result);
+}
+
+JNIEXPORT jlongArray JNICALL
+Java_org_dolphinemu_dolphinemu_NativeLibrary_GetPrimeRecompTextureProgress(JNIEnv* env, jclass)
+{
+  const PrimeRecomp::PackProgress& p = s_texture_progress;
+  const jlong values[] = {static_cast<jlong>(p.done), static_cast<jlong>(p.total), p.files, static_cast<jlong>(p.short_bytes)};
+  constexpr jsize count = static_cast<jsize>(std::size(values));
+  jlongArray array = env->NewLongArray(count);
+  if (array)
+    env->SetLongArrayRegion(array, 0, count, values);
+  return array;
+}
+
+JNIEXPORT void JNICALL Java_org_dolphinemu_dolphinemu_NativeLibrary_CancelPrimeRecompTextures(JNIEnv*, jclass, jboolean cancel)
+{
+  s_texture_progress.cancel = cancel;
 }
 
 // (whatever can be read of them: GetCreatureDirectory)
