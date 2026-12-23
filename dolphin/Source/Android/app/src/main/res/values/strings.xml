@@ -386,7 +386,7 @@
     </plurals>
     <string name="prime_recomp_percent_soon">%1$d%% · less than a minute left</string>
     <string name="prime_recomp_hint">This takes a few minutes the first time, and again after some app updates. Keep the app open. If you stop early, it continues from there next time.</string>
-    <string name="prime_recomp_hint_all">This can take 20 minutes or more the first time, and again after some app updates. The games then start without this wait. Keep the app open. If you stop early, it continues from there next time.</string>
+    <string name="prime_recomp_hint_all">This can take 25 minutes or more the first time, and again after some app updates. The games then start without this wait. Keep the app open. If you stop early, it continues from there next time.</string>
     <string name="prime_home_title" translatable="false">Prime Recomp</string>
     <string name="prime_home_game_menu">Trilogy menu</string>
     <string name="prime_home_game_1" translatable="false">Metroid Prime</string>
@@ -406,7 +406,7 @@
     <string name="prime_home_keep_open">Prime Recomp will continue in the background. Please keep your device awake.</string>
     <string name="prime_prepare_channel">Preparing the games</string>
     <string name="prime_prepare_notification">Preparing Metroid Prime Trilogy</string>
-    <string name="prime_home_disc_hint">Choose the disc image of your own copy. The app then prepares all three games, which takes about 20 minutes and is only needed once, and again after some app updates.</string>
+    <string name="prime_home_disc_hint">Choose the disc image of your own copy. The app then prepares all three games, which takes about 25 minutes and is only needed once, and again after some app updates.</string>
     <string name="prime_home_no_disc">No disc chosen</string>
     <string name="prime_home_disc_checked">Disc: NTSC-U, checked</string>
     <string name="prime_home_reading">Reading your disc</string>

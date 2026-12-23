@@ -2,7 +2,7 @@
 
 Metroid Prime Trilogy (Wii, NTSC-U) running as native ARM64 code on Android, made on the device from your own disc.
 
-The app reads the game code from your disc image, translates it into native code once (about 20 minutes the first time), and
+The app reads the game code from your disc image, translates it into native code once (about 25 minutes on the AYN Thor), and
 then runs it on top of Dolphin and PrimeHack: Dolphin still does the graphics, sound and the rest of the Wii, PrimeHack adds the
 shooter-style aiming and Prime-specific fixes. No PC is needed after installing the app.
 
@@ -18,16 +18,79 @@ start to finish with it yet. Save at the save stations, keep more than one save 
 - **Your own Metroid Prime Trilogy disc, NTSC-U (game ID R3ME01)**, as a disc image: dumped from your own disc with a Wii and a
   dumping tool (ISO, WBFS, RVZ and the other formats Dolphin reads). PAL and Japanese discs are not supported. A modified disc
   (mod, randomizer) is allowed after a warning, but the map and controls are made for the original.
-- **About 1 GB of free storage** for the translated code, plus the app itself.
+- **About 1.5 GB of free storage**, besides your disc image. Measured on the Thor after preparing and trying all three games: 1.1 GB (the app
+  185 MB, the translated games 560 MB, saved shaders 345 MB; the shaders grow a little as you play). HD textures need much more, see below.
 
 ## First start
-1. Open the app and choose your disc image.
-2. The app checks the disc and prepares all three games. Keep it open; if it is stopped, it continues from there next time. After
-   some app updates it prepares the games again.
+1. Install the APK, open the app and choose your disc image.
+2. The app checks the disc and prepares all three games: about 25 minutes. Plug the device in and leave the screen on (the work pauses while it
+   is off). If it is stopped, it continues from there next time. After some app updates it prepares the games again.
 3. Pick a game and play. Settings (resolution, HD textures, music, controls) are on the start screen.
 
-HD texture packs and button-prompt packs are not part of the app (they are third-party downloads); with them in the app's
-`Load/Textures/R3M` folder and HD textures on, they are used as in PrimeHack.
+**The fan gets loud during the first couple of minutes of a game. That is normal.** The app then prepares the game's graphics (shaders) on all
+processor cores while you already play. The fan calms down once that is done. New areas can bring a short burst again.
+
+The bottom-screen map has four colour themes. Classic is the default; the in-game menu (Back button) changes it under "Map theme".
+
+## HD textures and button icons
+Both are optional, and neither comes with the app: the texture packs are other people's work, downloaded from their authors' pages.
+
+**The game shows the original Wii button icons (Wii Remote and Nunchuk) until you install packs 1 and 2 and turn on HD textures.** From these two
+packs the app draws icons for your own controller (R2, L2, A, ...). They follow your button settings.
+
+| Pack | Author | What it does | Size | Where to get it |
+|---|---|---|---|---|
+| 1. HD Interface Textures (v1.7, PNG) | Terg500 | Sharp HUD, menus and texts. **Needed for the button icons** | about 160 MB | [Dolphin forums][interface], first post |
+| 2. PrimeHack Controller Icons | jvook | Gamepad art. **Needed for the button icons** | about 1 MB | [same thread][interface], jvook's post of 13 January 2022 |
+| 3. "Another" Metroid Prime HD Texture Pack | Venomalia | Sharper world textures, a download per game | about 9 GB download, 12 GB installed | [Dolphin forums][world], first post |
+
+[interface]: https://forums.dolphin-emu.org/Thread-metroid-prime-trilogy-hd-interface-texture-pack
+[world]: https://forums.dolphin-emu.org/Thread-another-metroid-prime-1-2-3-or-trilogy-hd-texture-pack-ai
+
+### 1. Extract the downloads
+The packs are archives (`.zip`, `.7z`) and must be extracted; the app can't read them as they are. A PC is easiest: right-click > Extract, or
+[7-Zip](https://www.7-zip.org) for `.7z`. If a download comes in parts (`.7z.001`, `.7z.002`), put all parts in one folder and extract only the `.001`
+file; 7-Zip finds the rest.
+
+### 2. Find the app's texture folder
+Open the app once first, so that the folder exists:
+
+`Android/data/org.primerecomp.android/files/Load/Textures/R3M/`
+
+- **From a PC:** connect the device by USB, choose file transfer on it, and open that path in its internal storage.
+- **On the device:** most file manager apps can't open `Android/data`. Use Android's own Files app: open its side menu, choose **Prime Recomp**, then
+  `Load` > `Textures` > `R3M`.
+
+### 3. Copy the folders
+Copy folders, not archives. When you are done, `R3M` should look like this:
+
+```
+Load/Textures/R3M/
+    0EXTRA - PrimeHack Controller Button Icons/    from pack 2
+    1MAIN - HD Interface Pack/                     from pack 1
+    1MAIN - HD Texts/                              from pack 1
+    2HD - Prime 1/                                 from pack 3 (you choose this name)
+    2HD - Prime 2/                                 from pack 3
+    2HD - Prime 3/                                 from pack 3
+```
+
+- **Pack 1** has an `R3M` folder: copy what is **inside** it. Its `Extras` folder is optional.
+- **Pack 2** has its `R3M` folder under `Load/Texture`: copy what is inside that one. Its `Config` folder is not needed.
+- **Pack 3:** put the extracted folder of each game **inside `R3M`** and rename it as shown. This differs from the author's instructions on
+  purpose: if a texture is in several packs, the first folder in alphabetical order wins, and with these names the sharp HUD and the button icons
+  win over the world textures.
+- Keep the words "Interface" and "Controller" in the names of the folders from packs 1 and 2: the app finds them by these words.
+
+### 4. Turn them on
+On the start screen: **Settings > HD textures: On**. Then start a game. If it was running, close it and start it again.
+
+The app now makes one more folder in `R3M`, `0 - PrimeHackDS Button Prompts`, with the icons for your buttons. To have them drawn again, delete it.
+
+### If something doesn't show
+- **Still Wii buttons:** packs 1 and 2 must both be there, directly in `R3M` (not `R3M/R3M`), and HD textures must be on.
+- **A button you mapped as a combination** (such as L1 + Up) keeps its standard icon.
+- **No HD world textures:** pack 3 needs a graphics chip that supports BC7 textures. The Thor's does.
+- Leave "Prefetch Custom Textures" in the advanced settings off: pack 3 is far larger than the device's memory.
 
 ## How it works
 - `runner/translator/`: finds the functions of each executable (four DOLs and 165 RSO modules) and translates PowerPC to LLVM IR.
@@ -56,6 +119,11 @@ shaders are made while you play, so there are more short hitches in new places. 
 
 Those scripts, the ones in `tools/harness/` and `tools/recomp/`, and the PC test programs in `runner/` are the author's own workbench: some have
 fixed paths (`C:/phr`) or need files made from a disc. Comments that name `notes/` mean development notes that are not published.
+
+## Credits
+- **PrimeHack** by shiiion and contributors, and the **Dolphin** emulator by the Dolphin team, which this is built on.
+- **Terg500**, **jvook** and **Venomalia** for the texture packs above. They are not included.
+- Written with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding assistant, directed and tested on the device by linkfromhyrule.
 
 ## License
 GPL version 2 or later, like Dolphin and PrimeHack (see `LICENSE`). The app also contains LLVM (Apache License 2.0 with LLVM

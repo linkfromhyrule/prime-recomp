@@ -153,7 +153,7 @@ object Themes {
         typeface = condensed)
 
     val all = listOf(PHAZON, CYAN, CHOZO, CLASSIC)
-    var current: MapTheme = PHAZON
+    var current: MapTheme = CLASSIC // the default (user, 2026-12-23)
 
     /** Prime 2 Dark Aether look of each theme (mockup "Dark Aether map looks", Option 1): background, rooms and
      *  chrome dimmer and warmer toward rose, like the in-game Dark Map; accent, marker, HUD amounts and door colours
@@ -197,7 +197,7 @@ object Themes {
     /** The colours to draw with: the chosen theme, or its Dark Aether variant. */
     val shown: MapTheme get() = if (darkShown) darkOf[current.id] ?: current else current
 
-    fun byId(id: String?) = all.firstOrNull { it.id == id } ?: PHAZON
+    fun byId(id: String?) = all.firstOrNull { it.id == id } ?: CLASSIC
     fun next(t: MapTheme) = all[(all.indexOf(t) + 1) % all.size]
 }
 
