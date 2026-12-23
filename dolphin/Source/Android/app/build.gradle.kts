@@ -78,8 +78,10 @@ android {
             }
 
             resValue("string", "app_name_suffixed", "Prime Recomp")
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // Prime Recomp: no R8. It removed a constructor that only the C++ code calls (androidx Pair: crash at start,
+            // 2026-12-23), and without it the release runs the same Java code as the debug builds that are played.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android.txt"),
                 "proguard-rules.pro"

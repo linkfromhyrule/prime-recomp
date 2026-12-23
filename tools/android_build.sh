@@ -15,4 +15,5 @@ OFFLINE=--offline; [ "$PHR_ONLINE" = 1 ] && OFFLINE=
 # The shader cache tag in the APK must be this source's, or an update would keep outdated shaders (or drop good ones)
 O=$R/dolphin/Source/Android/app/build/outputs/apk
 case "$*" in *assembleDebug*) python -I "$R/tools/apktag.py" "$O/debug/app-debug.apk" || exit 1 ;; esac
-case "$*" in *assembleRelease*) python -I "$R/tools/apktag.py" "$(ls "$O"/release/app-release*.apk | head -1)" || exit 1 ;; esac
+case "$*" in *assembleRelease*) python -I "$R/tools/apktag.py" "$(ls "$O"/release/app-release*.apk | head -1)" &&
+  python -I "$R/tools/jnicheck.py" "$(ls "$O"/release/app-release*.apk | head -1)" || exit 1 ;; esac
