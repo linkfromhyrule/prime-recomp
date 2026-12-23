@@ -52,13 +52,15 @@ packs the app draws icons for your own controller (R2, L2, A, ...). They follow 
    `Download` folder. **Don't extract them**: the app takes the `.zip` and `.7z` files as they are.
 2. In the app: **Settings > Import texture packs > Choose files**, and pick them. You can pick several at once (hold the first one, tap the others).
    If a pack comes in parts (`.7z.001`, `.7z.002`), pick all of its parts together.
-3. Wait until it says they are installed. Large packs take some minutes. The app sorts them into the right folders and turns on HD textures.
+3. Wait until it says they are installed. Large packs can take a few minutes. The app sorts them into the right folders and turns on HD textures.
 4. Delete the downloaded files. The installed textures are separate copies, so the app needs as much free space as the pack takes extracted.
 
 The next game you start uses them. The app then also draws the icons for your buttons (a folder `0 - PrimeHackDS Button Prompts`, made from packs
 1 and 2).
 
 ### If something doesn't show
+- **The file picker shows an empty folder:** Android's "Downloads" shortcut can hide files in subfolders. In the picker's side menu, choose the
+  device's own name instead, then `Download`.
 - **Still Wii buttons:** packs 1 and 2 must both be installed, and **Settings > HD textures** must be on. If a game was running, close it and start it
   again.
 - **A button you mapped as a combination** (such as L1 + Up) keeps its standard icon.
