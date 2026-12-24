@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by design/icon/android.py from design/icon/icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="62"
+    android:viewportHeight="62">
+    <group android:translateX="31" android:translateY="31">
+        <group android:scaleX="0.95" android:scaleY="0.95">
+            <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M-22 -28.5H22Q26 -28.5 26 -24.5V-3Q26 1 22 1H20V25Q20 29.5 15.5 29.5H-15.5Q-20 29.5 -20 25V1H-22Q-26 1 -26 -3V-24.5Q-26 -28.5 -22 -28.5ZM-20.6,-25.5h41.2a2.4,2.4 0 0 1 2.4,2.4v18.7a2.4,2.4 0 0 1 -2.4,2.4h-41.2a2.4,2.4 0 0 1 -2.4,-2.4v-18.7a2.4,2.4 0 0 1 2.4,-2.4zM-14.6,2.5h29.2a2.4,2.4 0 0 1 2.4,2.4v19.2a2.4,2.4 0 0 1 -2.4,2.4h-29.2a2.4,2.4 0 0 1 -2.4,-2.4v-19.2a2.4,2.4 0 0 1 2.4,-2.4z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M-19.6 -20.6Q0 -25.4 19.6 -20.6L17.4 -12.2Q10.4 -10.8 6.6 -3.7Q0 -2 -6.6 -3.7Q-10.4 -10.8 -17.4 -12.2Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M0,5.6L-7.4,23.6L0,20.2L7.4,23.6Z"/>
+        </group>
+    </group>
+</vector>

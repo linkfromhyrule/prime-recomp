@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by design/icon/android.py from design/icon/icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="54" android:translateY="54">
+        <group android:scaleX="0.95" android:scaleY="0.95">
+            <path android:pathData="M-22 -28.5H22Q26 -28.5 26 -24.5V-3Q26 1 22 1H20V25Q20 29.5 15.5 29.5H-15.5Q-20 29.5 -20 25V1H-22Q-26 1 -26 -3V-24.5Q-26 -28.5 -22 -28.5Z"
+                android:fillColor="#E4F8EF"/>
+            <path android:pathData="M-20.6,-25.5h41.2a2.4,2.4 0 0 1 2.4,2.4v18.7a2.4,2.4 0 0 1 -2.4,2.4h-41.2a2.4,2.4 0 0 1 -2.4,-2.4v-18.7a2.4,2.4 0 0 1 2.4,-2.4z"
+                android:fillColor="#0C1719"/>
+            <group android:translateX="0" android:translateY="-0.8">
+                <path android:pathData="M-19.6 -20.6Q0 -25.4 19.6 -20.6L17.4 -12.2Q10.4 -10.8 6.6 -3.7Q0 -2 -6.6 -3.7Q-10.4 -10.8 -17.4 -12.2Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient android:type="linear" android:startX="0" android:startY="-23.5" android:endX="0" android:endY="-2.5" android:startColor="#B4FFBE" android:endColor="#2FBF6B"/>
+                    </aapt:attr>
+                </path>
+                <path android:pathData="M-16.6 -18.8Q-8 -21 -1.6 -21.3L-7 -12.6Q-10.6 -14.4 -14.9 -14Z"
+                    android:fillAlpha="0.45"
+                    android:fillColor="#FFFFFF"/>
+            </group>
+            <path android:pathData="M-14.6,2.5h29.2a2.4,2.4 0 0 1 2.4,2.4v19.2a2.4,2.4 0 0 1 -2.4,2.4h-29.2a2.4,2.4 0 0 1 -2.4,-2.4v-19.2a2.4,2.4 0 0 1 2.4,-2.4z"
+                android:fillColor="#090D0E"/>
+            <path android:pathData="M-17 11H-12L-8 4.6H8L12 11H17V18H12L8 24.4H-8L-12 18H-17Z"
+                android:fillColor="#8A4A1C"/>
+            <path android:pathData="M-17 11H-12L-8 4.6H8L12 11H17M17 18H12L8 24.4H-8L-12 18H-17"
+                android:strokeColor="#F0913C"
+                android:strokeWidth="2.2"
+                android:strokeLineJoin="round"/>
+            <group android:translateX="0" android:translateY="15" android:scaleX="0.92" android:scaleY="0.92">
+                <path android:pathData="M0 -10L-7.6 8.4L0 5L7.6 8.4Z"
+                    android:strokeColor="#0A0F0D"
+                    android:strokeWidth="3"
+                    android:strokeLineJoin="round"
+                    android:fillColor="#0A0F0D"/>
+                <path android:pathData="M0 -10L-7.6 8.4L0 5Z"
+                    android:fillColor="#8BF07F"/>
+                <path android:pathData="M0 -10L7.6 8.4L0 5Z"
+                    android:fillColor="#37A845"/>
+            </group>
+        </group>
+    </group>
+</vector>

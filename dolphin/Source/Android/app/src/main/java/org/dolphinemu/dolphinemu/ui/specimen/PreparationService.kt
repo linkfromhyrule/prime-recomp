@@ -72,7 +72,7 @@ class PreparationService : Service() {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE)
         }
         return NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_dolphin_silhouette)
+            .setSmallIcon(R.drawable.ic_app_notification)
             .setContentTitle(getString(R.string.prime_prepare_notification))
             .setOngoing(true)
             .setSilent(true)
