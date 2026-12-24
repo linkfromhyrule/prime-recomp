@@ -41,6 +41,23 @@ The HD texture packs were installed for these pictures. They are a separate down
 
 The bottom-screen map has four colour themes. Classic is the default; the in-game menu (Back button) changes it under "Map theme".
 
+## Bringing your saves
+Saves from the same version of the Trilogy (NTSC-U, R3ME01) work here, whether they come from Dolphin, PrimeHack or a Wii. One save file holds all three games. Start a game here once first, then close it before you import.
+
+**From a computer or a Wii (`data.bin`)**
+1. In Dolphin or PrimeHack on the computer, right-click the game and choose **Export Wii Save**. On a Wii, copy the save to an SD card. Put the `data.bin` file into the Thor's `Download` folder.
+2. On the Thor, hold the Prime Recomp icon and choose **Game list**, then the menu at the top right and **Import Wii Save**. Pick the file.
+3. If there is a save already, the app asks before replacing it.
+
+**From Dolphin or PrimeHack on the same device (`save.bin`)**
+1. In Prime Recomp, open **Settings > Advanced settings > Config > User Data > Open User Data Folder**, then the folders `Wii/title/00010000/52334d45/data`.
+2. Is there a `save.bin`? Hold it and choose **Move to...** in the menu, then `Download`. That is your backup. Don't skip this: a new file doesn't replace the old one, it gets another name and the game ignores it.
+3. In the side menu, open the other app and the same folders there. Hold its `save.bin`, choose **Copy to...**, then Prime Recomp in the side menu and the same folders again (scroll down if you don't see `Wii`), and press **Copy**. The file must be called `save.bin`.
+
+Save states from other emulators don't work, and neither do saves from the GameCube games, the separate Wii release of Prime 3, or PAL and Japanese discs.
+
+**Don't use "Import User Data" for this.** It's for restoring a backup made with Prime Recomp's own "Export User Data". With a backup from another app, it deletes your Prime Recomp saves and HD textures and replaces your settings and controls.
+
 ## HD textures and button icons
 Both are optional, and neither comes with the app: the texture packs are other people's work, downloaded from their authors' pages.
 
