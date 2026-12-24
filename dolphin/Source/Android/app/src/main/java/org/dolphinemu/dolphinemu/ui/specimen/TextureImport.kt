@@ -138,8 +138,11 @@ object TextureImport {
     private fun open(context: Context, pack: Pack) {
         val files = ArrayList<ParcelFileDescriptor>()
         try {
+            // A copy of the descriptor: the resolver's own one ties this app to the process that gives the file while it is open, and
+            // Android ends both when that process fails. The Downloads provider's process also runs USB file transfer, which can
+            // fail on the thousands of new files of a pack (seen on the Thor, 2026-12-24).
             for ((_, uri) in pack.parts)
-                files += context.contentResolver.openFileDescriptor(uri, "r") ?: throw java.io.IOException("no file")
+                files += context.contentResolver.openFileDescriptor(uri, "r")?.use { it.dup() } ?: throw java.io.IOException("no file")
             pack.files = files
         } catch (e: Exception) { // (the file is gone, or its app does not give it)
             Log.w(TAG, "${pack.name}: $e")
