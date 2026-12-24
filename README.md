@@ -104,6 +104,7 @@ Those scripts, the ones in `tools/harness/` and `tools/recomp/`, and the PC test
 
 ## Credits
 - **PrimeHack** by shiiion and contributors, and the **Dolphin** emulator by the Dolphin team, which this is built on.
+- The **Retro Modding Wiki**, for its documentation of the Prime file formats, which the map relies on.
 - **Terg500**, **jvook** and **Venomalia** for the texture packs above. They are not included.
 - Written with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding assistant, directed and tested on the device by linkfromhyrule.
 
