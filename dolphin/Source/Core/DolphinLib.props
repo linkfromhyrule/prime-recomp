@@ -1200,6 +1200,7 @@
     <ClCompile Include="Core\PrimeHack\AddressDBInit.cpp" />
     <ClCompile Include="Core\PrimeHack\PrimeMod.cpp" />
     <ClCompile Include="Core\PrimeHack\PrimeUtils.cpp" />
+    <ClCompile Include="Core\PrimeHack\PromptText.cpp" />
     <ClCompile Include="Core\PrimeHack\EmuVariableManager.cpp" />
     <ClCompile Include="Core\PrimeHack\Quaternion.cpp" />
     <ClCompile Include="Core\PrimeHack\Transform.cpp" />

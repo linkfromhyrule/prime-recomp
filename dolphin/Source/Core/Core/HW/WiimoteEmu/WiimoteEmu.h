@@ -197,6 +197,8 @@ public:
   bool CheckImprovedMotions();
   bool PrimeControllerMode();
   std::tuple<bool, bool> GetBVMenuOptions();
+  // Prime Recomp: what is set for beams 1-4, visors 1-4 and shoot
+  std::array<std::string, 13> GetPromptExpressions();
 
   std::tuple<double, double> GetPrimeStickXY();
   bool CheckPitchRecentre();

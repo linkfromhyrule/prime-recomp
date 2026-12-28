@@ -18,6 +18,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.dolphinemu.dolphinemu.BuildConfig
 import org.dolphinemu.dolphinemu.NativeLibrary
 import org.dolphinemu.dolphinemu.R
 import org.dolphinemu.dolphinemu.databinding.ActivityUserDataBinding
@@ -27,17 +28,14 @@ import org.dolphinemu.dolphinemu.dialogs.UserDataImportWarningDialog
 import org.dolphinemu.dolphinemu.features.DocumentProvider
 import org.dolphinemu.dolphinemu.model.TaskViewModel
 import org.dolphinemu.dolphinemu.ui.main.ThemeProvider
+import org.dolphinemu.dolphinemu.ui.specimen.SaveImport
 import org.dolphinemu.dolphinemu.utils.*
 import org.dolphinemu.dolphinemu.utils.ThemeHelper
 import org.dolphinemu.dolphinemu.utils.ThemeHelper.enableScrollTint
 import org.dolphinemu.dolphinemu.utils.ThemeHelper.setCorrectTheme
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.io.IOException
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
+import java.util.Date
 import kotlin.system.exitProcess
 
 class UserDataActivity : AppCompatActivity(), ThemeProvider {
@@ -67,7 +65,8 @@ class UserDataActivity : AppCompatActivity(), ThemeProvider {
     ) { uri: Uri? ->
         if (uri != null) {
             taskViewModel.clear()
-            taskViewModel.task = { exportUserData(uri) }
+            val cancellation = taskViewModel.cancellation
+            taskViewModel.task = { exportUserData(uri, cancellation) }
 
             val arguments = Bundle()
             arguments.putInt(TaskDialog.KEY_TITLE, R.string.export_in_progress)
@@ -226,157 +225,62 @@ class UserDataActivity : AppCompatActivity(), ThemeProvider {
         requestImport.launch(arrayOf("application/zip"))
     }
 
-    fun importUserData(source: Uri): Int {
+    fun importUserData(source: Uri): Int = synchronized(LOCK) {
         try {
-            if (!isDolphinUserDataBackup(source)) {
-                return R.string.user_data_import_invalid_file
+            // Prime Recomp: only a whole backup made by this app. Another app's would replace the controls and settings with its own,
+            // and delete the textures (its save: "Import save" on the start screen's settings page)
+            val userDirectory = File(DirectoryInitialization.getUserDirectory())
+            val backup = UserDataBackup.check(open(source))
+            when (backup.kind) {
+                UserDataBackup.Kind.OWN -> {}
+                UserDataBackup.Kind.OTHER_APP -> return R.string.user_data_import_other_app
+                UserDataBackup.Kind.DAMAGED -> return R.string.user_data_import_damaged
+                else -> return R.string.user_data_import_invalid_file
             }
+            if (!UserDataBackup.fits(userDirectory, backup))
+                return R.string.user_data_import_no_storage
 
             taskViewModel.onResultDismiss = {
                 // Restart the app to apply the imported user data.
                 exitProcess(0)
             }
 
-            contentResolver.openInputStream(source).use { `is` ->
-                ZipInputStream(`is`).use { zis ->
-                    val userDirectory = File(DirectoryInitialization.getUserDirectory())
-                    val userDirectoryCanonicalized = userDirectory.canonicalPath + '/'
-
-                    // Prime Recomp: compiled code and creatures stay (they are not in the zip file, and may be being written)
-                    val children = userDirectory.listFiles()
-                        ?: throw IOException("Could not find directory $userDirectory")
-                    children.filter { it.name != "PrimeRecomp" }.forEach { deleteRecursively(it) }
-
-                    DirectoryInitialization.getGameListCache(this).delete()
-
-                    var ze: ZipEntry? = zis.nextEntry
-                    val buffer = ByteArray(BUFFER_SIZE)
-                    while (ze != null) {
-                        val destFile = File(userDirectory, ze.name)
-                        val destDirectory = if (ze.isDirectory) destFile else destFile.parentFile
-
-                        if (!destFile.canonicalPath.startsWith(userDirectoryCanonicalized)) {
-                            Log.error("Zip file attempted path traversal! " + ze.name)
-                            return R.string.user_data_import_failure
-                        }
-
-                        if (!destDirectory.isDirectory && !destDirectory.mkdirs()) {
-                            throw IOException("Failed to create directory $destDirectory")
-                        }
-
-                        if (!ze.isDirectory) {
-                            FileOutputStream(destFile).use { fos ->
-                                var count: Int
-                                while (zis.read(buffer).also { count = it } != -1) {
-                                    fos.write(buffer, 0, count)
-                                }
-                            }
-
-                            val time = ze.time
-                            if (time > 0) {
-                                destFile.setLastModified(time)
-                            }
-                        }
-                        ze = zis.nextEntry
-                    }
-                }
-            }
-        } catch (e: IOException) {
-            e.printStackTrace()
-            return R.string.user_data_import_failure
-        } catch (e: NullPointerException) {
+            UserDataBackup.restore(userDirectory, open(source), SaveImport.nameTime().format(Date()))
+            DirectoryInitialization.getGameListCache(this).delete()
+        } catch (e: Exception) { // (whatever the app that has the file throws)
             e.printStackTrace()
             return R.string.user_data_import_failure
         }
         return R.string.user_data_import_success
     }
 
-    @Throws(IOException::class)
-    private fun isDolphinUserDataBackup(uri: Uri): Boolean {
-        contentResolver.openInputStream(uri).use { `is` ->
-            ZipInputStream(`is`).use { zis ->
-                var ze: ZipEntry
-                while (zis.nextEntry.also { ze = it } != null) {
-                    val name = ze.name
-                    if (name == "Config/Dolphin.ini") {
-                        return true
-                    }
-                }
-            }
-        }
-        return false
-    }
-
-    @Throws(IOException::class)
-    private fun deleteChildrenRecursively(directory: File) {
-        val children =
-            directory.listFiles() ?: throw IOException("Could not find directory $directory")
-        for (child in children) {
-            deleteRecursively(child)
-        }
-    }
-
-    @Throws(IOException::class)
-    private fun deleteRecursively(file: File) {
-        if (file.isDirectory) {
-            deleteChildrenRecursively(file)
-        }
-
-        if (!file.delete()) {
-            throw IOException("Failed to delete $file")
-        }
-    }
+    private fun open(source: Uri) = contentResolver.openInputStream(source) ?: throw IOException("no file")
 
     private fun exportUserData() {
-        requestExport.launch("dolphin-emu.zip")
+        requestExport.launch("prime-recomp-backup.zip")
     }
 
-    private fun exportUserData(destination: Uri): Int {
+    private fun exportUserData(destination: Uri, cancellation: TaskViewModel.Cancellation): Int = synchronized(LOCK) {
+        var opened = false
         try {
-            contentResolver.openOutputStream(destination).use { os ->
-                ZipOutputStream(os).use { zos ->
-                    exportUserData(
-                        zos,
-                        File(DirectoryInitialization.getUserDirectory()),
-                        null
-                    )
-                }
-            }
-        } catch (e: IOException) {
+            val out = contentResolver.openOutputStream(destination) ?: throw IOException("no file")
+            opened = true
+            val userDirectory = File(DirectoryInitialization.getUserDirectory())
+            if (UserDataBackup.write(userDirectory, out, BuildConfig.VERSION_NAME) { cancellation.cancelled })
+                return R.string.user_data_export_success
+        } catch (e: Exception) { // (whatever the app that has the file throws)
             e.printStackTrace()
-            return R.string.user_data_export_failure
         }
-        return R.string.user_data_export_success
-    }
-
-    @Throws(IOException::class)
-    private fun exportUserData(zos: ZipOutputStream, input: File, pathRelativeToRoot: File?) {
-        if (input.isDirectory) {
-            val children = input.listFiles() ?: throw IOException("Could not find directory $input")
-
-            // Check if the coroutine was cancelled
-            if (!taskViewModel.cancelled) {
-                for (child in children) {
-                    // Prime Recomp: compiled game code stays on the device (it is made again from the disc)
-                    if (pathRelativeToRoot == null && child.name == "PrimeRecomp") continue
-                    exportUserData(zos, child, File(pathRelativeToRoot, child.name))
-                }
-            }
-            if (children.isEmpty() && pathRelativeToRoot != null) {
-                zos.putNextEntry(ZipEntry(pathRelativeToRoot.path + '/'))
-            }
-        } else {
-            FileInputStream(input).use { fis ->
-                val buffer = ByteArray(BUFFER_SIZE)
-                val entry = ZipEntry(pathRelativeToRoot!!.path)
-                entry.time = input.lastModified()
-                zos.putNextEntry(entry)
-                var count: Int
-                while (fis.read(buffer, 0, buffer.size).also { count = it } != -1) {
-                    zos.write(buffer, 0, count)
-                }
+        // Prime Recomp: no part of a backup stays (if it cannot be deleted, the import still knows it: UserDataBackup.END). Not opened:
+        // it may be an older backup that was to be replaced, and is still whole
+        if (opened) {
+            try {
+                DocumentsContract.deleteDocument(contentResolver, destination)
+            } catch (e: Exception) { // (not every app that keeps files can)
+                e.printStackTrace()
             }
         }
+        return R.string.user_data_export_failure
     }
 
     private fun setInsets() {
@@ -393,7 +297,8 @@ class UserDataActivity : AppCompatActivity(), ThemeProvider {
     }
 
     companion object {
-        private const val BUFFER_SIZE = 64 * 1024
+        /** One export or import at a time: a cancelled one still has to clean up */
+        private val LOCK = Any()
 
         @JvmStatic
         fun launch(context: Context) {

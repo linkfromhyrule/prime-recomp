@@ -30,6 +30,7 @@ class UserDataImportWarningDialog : DialogFragment() {
                 taskArguments.putInt(TaskDialog.KEY_MESSAGE, R.string.do_not_close_app)
                 taskArguments.putBoolean(TaskDialog.KEY_CANCELLABLE, false)
 
+                taskViewModel.clear() // (a cancelled export may have been the last task)
                 taskViewModel.task = {
                     (requireActivity() as UserDataActivity).importUserData(
                         requireArguments().getString(KEY_URI_RESULT)!!.toUri()

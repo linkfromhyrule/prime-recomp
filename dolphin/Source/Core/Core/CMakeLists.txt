@@ -610,6 +610,8 @@ add_library(core
   PrimeHack/Mods/ViewModifier.cpp
   PrimeHack/PrimeMod.cpp
   PrimeHack/PrimeUtils.cpp
+  PrimeHack/PromptText.cpp
+  PrimeHack/PromptText.h
   PrimeHack/PrimeUtils.h
   PrimeHack/Quaternion.cpp
   PrimeHack/Transform.cpp

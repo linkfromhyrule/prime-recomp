@@ -32,6 +32,10 @@ void set_visor_owned(int index, bool owned) {
   visor_owned[index] = owned;
 }
 
+std::array<bool, 4> const& get_visors_owned() {
+  return visor_owned;
+}
+
 void set_cursor_pos(float x, float y) {
   cursor_x = x;
   cursor_y = y;

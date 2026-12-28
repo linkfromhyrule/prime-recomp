@@ -123,6 +123,7 @@ bool CheckPitchRecentre();
 
 std::tuple<double, double> GetPrimeStickXY();
 std::tuple<bool, bool> GetBVMenuOptions();
+std::array<std::string, 13> GetPromptExpressions();
 
 std::tuple<double, double, bool, bool, bool, bool, bool> PrimeSettings();
 WiimoteSource GetSource(unsigned int index);

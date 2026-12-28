@@ -41,22 +41,58 @@ The HD texture packs were installed for these pictures. They are a separate down
 
 The bottom-screen map has four colour themes. Classic is the default; the in-game menu (Back button) changes it under "Map theme".
 
+## Controls
+The app starts with these controls, laid out for the Thor. You can change them under **Settings > Controls**; **Default** there brings these back.
+
+**The game shows Wii buttons until the [button icons](#hd-textures-and-button-icons) are installed.** "Press A" then means R2; the last column has the others.
+
+The hints for beams and visors always name your own buttons, for example "Hold L1 and press D-pad Right to enter Scan Visor". They follow your changes in Settings > Controls.
+
+| Button | What it does | Wii button |
+|---|---|---|
+| Left stick | Move | Nunchuk stick |
+| Right stick | Aim and look, move the pointer in menus | Pointing the Wii Remote |
+| **R2** | **Shoot, select in menus** | A |
+| L2 | Lock on | Z |
+| B | Jump, cancel | B |
+| A | Morph Ball | C |
+| X | Missile | D-pad down |
+| Y | Spring Ball | |
+| D-pad | Choose a beam (Prime 1 and 2) | |
+| L1 + D-pad | Choose a visor | |
+| R1 | Hypermode (Prime 3), + in menus | + |
+| L3 (press the left stick) | - in menus | - |
+| R3 (press the right stick) | Center the view, Grapple Lasso (Prime 3) | |
+| Select | Map | 1 |
+| Start | Menu, hint | 2 |
+| Back | The app's own menu: map theme, exit and more | |
+
+| D-pad | Up | Right | Down | Left |
+|---|---|---|---|---|
+| Prime 1 beams | Power | Wave | Ice | Plasma |
+| Prime 2 beams | Power | Dark | Light | Annihilator |
+| Prime 1 visors (hold L1) | Combat | Scan | Thermal | X-Ray |
+| Prime 2 visors (hold L1) | Combat | Scan | Dark | Echo |
+| Prime 3 visors (hold L1) | Combat | Scan | Command | X-Ray |
+
+The Wii version's own beam and visor menus are off, because the D-pad is faster. To use them too, turn on "Enable Beam Menu" and "Enable Visor Menu" under "PrimeHack Controls" in the controller settings: hold R1 (beams, Prime 1 and 2) or L3 (visors) and point with the right stick.
+
 ## Bringing your saves
-Saves from the same version of the Trilogy (NTSC-U, R3ME01) work here, whether they come from Dolphin, PrimeHack or a Wii. One save file holds all three games. Start a game here once first, then close it before you import.
+Saves from the same version of the Trilogy (NTSC-U, R3ME01) work here, whether they come from Dolphin, PrimeHack or a Wii. One save holds all three games.
 
-**From a computer or a Wii (`data.bin`)**
-1. In Dolphin or PrimeHack on the computer, right-click the game and choose **Export Wii Save**. On a Wii, copy the save to an SD card. Put the `data.bin` file into the Thor's `Download` folder.
-2. On the Thor, hold the Prime Recomp icon and choose **Game list**, then the menu at the top right and **Import Wii Save**. Pick the file.
-3. If there is a save already, the app asks before replacing it.
+1. Get one of these files and put it on your device, for example in the `Download` folder:
+   - **From Dolphin or PrimeHack on a computer:** right-click the game and choose **Export Wii Save**. You get a `data.bin`.
+   - **From a Wii:** copy the save to an SD card. It is the `data.bin` in the folder `R3ME`.
+   - **From Dolphin or PrimeHack on Android:** use its **Export User Data**. The app takes only the Trilogy save out of the `.zip`.
+   - A plain `save.bin` works too.
+2. If you haven't played here yet, tap **Play** once, go on until you see the three save slots, and exit to the menu. The game makes its own save files there.
+3. On the start screen, choose **Settings > Import save > Choose file** and pick the file.
 
-**From Dolphin or PrimeHack on the same device (`save.bin`)**
-1. In Prime Recomp, open **Settings > Advanced settings > Config > User Data > Open User Data Folder**, then the folders `Wii/title/00010000/52334d45/data`.
-2. Is there a `save.bin`? Hold it and choose **Move to...** in the menu, then `Download`. That is your backup. Don't skip this: a new file doesn't replace the old one, it gets another name and the game ignores it.
-3. In the side menu, open the other app and the same folders there. Hold its `save.bin`, choose **Copy to...**, then Prime Recomp in the side menu and the same folders again (scroll down if you don't see `Wii`), and press **Copy**. The file must be called `save.bin`.
+If you already have progress here, the app asks before replacing it and keeps the old save: **Import save > Earlier saves** brings it back.
 
 Save states from other emulators don't work, and neither do saves from the GameCube games, the separate Wii release of Prime 3, or PAL and Japanese discs.
 
-**Don't use "Import User Data" for this.** It's for restoring a backup made with Prime Recomp's own "Export User Data". With a backup from another app, it deletes your Prime Recomp saves and HD textures and replaces your settings and controls.
+"Import User Data" in the advanced settings is something else: it restores a whole backup made with Prime Recomp's own "Export User Data", and replaces your settings, textures and saves with it.
 
 ## HD textures and button icons
 Both are optional, and neither comes with the app: the texture packs are other people's work, downloaded from their authors' pages.

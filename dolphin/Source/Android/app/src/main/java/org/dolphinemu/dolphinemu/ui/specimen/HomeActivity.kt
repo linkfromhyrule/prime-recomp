@@ -26,6 +26,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -129,6 +130,13 @@ class HomeActivity : AppCompatActivity(), HomeInterface.Actions, Choreographer.F
         if (uris.isNotEmpty())
             AfterDirectoryInitializationRunner().runWithLifecycle(this) { TextureImport.start(this, uris) }
     }
+
+    private val saves = SaveImport(this) { chooseSave.launch(arrayOf("*/*")) }
+    private val chooseSave: ActivityResultLauncher<Array<String>> =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            if (uri != null)
+                AfterDirectoryInitializationRunner().runWithLifecycle(this) { saves.chosen(uri) }
+        }
 
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -291,6 +299,7 @@ class HomeActivity : AppCompatActivity(), HomeInterface.Actions, Choreographer.F
         super.onDestroy()
         sound.release()
         importWindow?.dialog?.dismiss()
+        saves.close()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -769,6 +778,8 @@ class HomeActivity : AppCompatActivity(), HomeInterface.Actions, Choreographer.F
             .setOnCancelListener { TextureImport.seen() }
             .show()
     }
+
+    override fun onImportSave() = AfterDirectoryInitializationRunner().runWithLifecycle(this) { saves.start() }
 
     override fun onControls() = AfterDirectoryInitializationRunner().runWithLifecycle(this) {
         SettingsActivity.launch(this, MenuTag.WIIMOTE_1)

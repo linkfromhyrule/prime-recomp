@@ -37,7 +37,19 @@ class TaskViewModel : ViewModel() {
         override fun result() : Int { return result; }
     }
 
-    var cancelled = false
+    /** Of one run of a task: the run that follows does not take it back */
+    class Cancellation {
+        @Volatile
+        var cancelled = false
+    }
+
+    /** Main thread. A task that goes on after [clear] has to keep its own */
+    var cancellation = Cancellation()
+        private set
+
+    var cancelled
+        get() = cancellation.cancelled
+        set(value) { cancellation.cancelled = value }
 
     private val state = MutableLiveData<State>(NotStartedState())
 
@@ -55,7 +67,7 @@ class TaskViewModel : ViewModel() {
 
     fun clear() {
         state.value = NotStartedState()
-        cancelled = false
+        cancellation = Cancellation()
         onResultDismiss = null
     }
 
@@ -65,11 +77,13 @@ class TaskViewModel : ViewModel() {
         }
         state.value = RunningState()
 
+        val run = cancellation
+        val work = task
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                val result = task.invoke()
-                state.postValue(CompletedState(result))
-            }
+            val result = withContext(Dispatchers.IO) { work.invoke() }
+            // (else it was cancelled, and the result is not that of the task shown now)
+            if (run === cancellation)
+                state.value = CompletedState(result)
         }
     }
 }

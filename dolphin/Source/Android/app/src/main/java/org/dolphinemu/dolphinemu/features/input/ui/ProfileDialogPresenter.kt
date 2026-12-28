@@ -33,6 +33,9 @@ class ProfileDialogPresenter {
     }
 
     fun getProfileNames(stock: Boolean): Array<String> {
+        // Prime Recomp: Dolphin's stock profiles are for a Bluetooth Wii Remote and a PC gamepad. Loaded here, no button works any more.
+        if (stock) return emptyArray()
+
         val profiles = File(getProfileDirectoryPath(stock)).listFiles { file: File ->
             !file.isDirectory && file.name.endsWith(EXTENSION)
         } ?: return emptyArray()

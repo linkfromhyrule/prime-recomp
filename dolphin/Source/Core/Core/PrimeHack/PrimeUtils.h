@@ -51,6 +51,7 @@ bool mem_check(u32 address);
 
 void set_beam_owned(int index, bool owned);
 void set_visor_owned(int index, bool owned);
+std::array<bool, 4> const& get_visors_owned();
 void set_cursor_pos(float x, float y);
 
 void swap_alt_profiles(u32 ball_state, u32 transition_state, u32 screw_state);

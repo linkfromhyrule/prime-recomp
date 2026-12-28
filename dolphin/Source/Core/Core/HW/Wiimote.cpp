@@ -319,6 +319,11 @@ std::tuple<bool, bool> GetBVMenuOptions()
   return wiimote->GetBVMenuOptions();
 }
 
+std::array<std::string, 13> GetPromptExpressions()
+{
+  return static_cast<WiimoteEmu::Wiimote*>(s_config.GetController(0))->GetPromptExpressions();
+}
+
 bool CheckImprovedMotions()
 {
   WiimoteEmu::Wiimote* wiimote = static_cast<WiimoteEmu::Wiimote*>(s_config.GetController(0));

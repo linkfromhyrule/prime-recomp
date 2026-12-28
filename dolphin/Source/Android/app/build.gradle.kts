@@ -49,8 +49,8 @@ android {
 
         // Prime Recomp: our own version, raised by hand for each release (a git tag per release in C:\phr). The
         // Dolphin tree's commit hash is shown next to it in About (GIT_HASH). Debug builds: see androidComponents below.
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
 
         buildConfigField("String", "GIT_HASH", "\"${getGitHash()}\"")
         buildConfigField("String", "BRANCH", "\"${getBranch()}\"")

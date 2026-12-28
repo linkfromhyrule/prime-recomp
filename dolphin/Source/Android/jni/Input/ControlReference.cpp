@@ -8,6 +8,7 @@
 #include <jni.h>
 
 #include "InputCommon/ControlReference/ControlReference.h"
+#include "InputCommon/ControllerEmu/ControllerEmu.h"
 #include "jni/AndroidCommon/AndroidCommon.h"
 #include "jni/AndroidCommon/IDCache.h"
 
@@ -40,6 +41,7 @@ JNIEXPORT jstring JNICALL
 Java_org_dolphinemu_dolphinemu_features_input_model_controlleremu_ControlReference_getExpression(
     JNIEnv* env, jobject obj)
 {
+  const auto lock = ControllerEmu::EmulatedController::GetStateLock();
   return ToJString(env, ControlReferenceFromJava(env, obj)->GetExpression());
 }
 
@@ -47,6 +49,8 @@ JNIEXPORT jstring JNICALL
 Java_org_dolphinemu_dolphinemu_features_input_model_controlleremu_ControlReference_setExpression(
     JNIEnv* env, jobject obj, jstring expr)
 {
+  // Prime Recomp: the running game reads the expressions for its beam and visor hints
+  const auto lock = ControllerEmu::EmulatedController::GetStateLock();
   const std::optional<std::string> result =
       ControlReferenceFromJava(env, obj)->SetExpression(GetJString(env, expr));
   return result ? ToJString(env, *result) : nullptr;

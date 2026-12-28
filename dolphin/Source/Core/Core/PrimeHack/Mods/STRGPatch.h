@@ -26,12 +26,20 @@ public:
   void add_table_entry(std::string key, std::string val);
   void clear_table();
 
+  // Prime Recomp: beam and visor hints for the player's own buttons (PromptText.h). Takes the address of a text that the game
+  // just looked up, gives the address of the text to show: the same one if there is nothing to change.
+  u32 hint_text(u32 text, bool wide);
+
 private:
   void run_mod_common(u32 tbl_address);
   void recompute_tbl_off();
 
   u32 guest_table_addr;
   u32 current_tbl_off;
+  void init_hints(Game game);
+  Game hint_game = Game::INVALID_GAME;
+  u32 hint_buffer = 0;
+  u32 hint_buffer_size = 0;
   std::map<std::string, std::pair<u32, std::string>> replace_tbl;
 };
 

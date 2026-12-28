@@ -1330,6 +1330,24 @@ std::tuple<bool, bool> Wiimote::GetBVMenuOptions()
   return std::make_tuple(m_primehack_beam_menu.GetValue(), m_primehack_visor_menu.GetValue());
 }
 
+std::array<std::string, 13> Wiimote::GetPromptExpressions()
+{
+  const auto lock = GetStateLock();
+  std::array<std::string, 13> expressions;
+  for (size_t i = 0; i < 4; i++)
+  {
+    expressions[i] = m_primehack_beams->controls[i]->control_ref->GetExpression();
+    expressions[4 + i] = m_primehack_visors->controls[i]->control_ref->GetExpression();
+  }
+  expressions[8] = m_buttons->controls[0]->control_ref->GetExpression();
+  for (size_t i = 0; i < 2; i++)  // next, previous
+  {
+    expressions[9 + i] = m_primehack_beams->controls[4 + i]->control_ref->GetExpression();
+    expressions[11 + i] = m_primehack_visors->controls[4 + i]->control_ref->GetExpression();
+  }
+  return expressions;
+}
+
 bool Wiimote::PrimeControllerMode()
 {
   return m_primehack_modes->GetSelectedDevice() == 1;

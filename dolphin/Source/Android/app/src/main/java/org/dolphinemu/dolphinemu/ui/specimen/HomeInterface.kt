@@ -86,6 +86,7 @@ class HomeInterface(private val context: Context, stage: FrameLayout, private va
         fun onResolution()
         fun onHdTextures()
         fun onImportTextures()
+        fun onImportSave()
         fun onMusic()
         fun onControls()
         fun onCheckGames()
@@ -161,9 +162,10 @@ class HomeInterface(private val context: Context, stage: FrameLayout, private va
     private val settingsPane = pane(
         16, heading(context.getString(R.string.prime_home_settings)),
         column(
-            SETTINGS_WIDTH, 39, 5, resolutionButton, hdButton,
+            SETTINGS_WIDTH, 36, 4, resolutionButton, hdButton,
             button(R.string.prime_home_import_textures) { actions.onImportTextures() }, musicButton,
             button(R.string.prime_home_controls) { actions.onControls() },
+            button(R.string.prime_home_import_save) { actions.onImportSave() },
             button(R.string.prime_home_change_disc) { actions.onChooseDisc() },
             button(R.string.prime_home_check_games) { actions.onCheckGames() },
             button(R.string.prime_home_advanced) { actions.onAdvanced() },
