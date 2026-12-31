@@ -1,0 +1,14 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Metroid Prime: Trilogy",
+  "wikidata": "Q2539933",
+  "system": "Wii",
+  "type": "recomp",
+  "original": { "region": "USA", "serial": "R3ME01" },
+  "project": "Prime Recomp",
+  "status": "released",
+  "targets": ["Android"],
+  "approach": "PowerPC translated to LLVM IR and compiled to ARM64 on the device, on top of Dolphin and PrimeHack",
+  "maintainers": [{ "name": "linkfromhyrule", "link": "https://github.com/linkfromhyrule" }],
+  "notes": "Early test version. All three games start and are playable, but no full playthrough has been completed yet. Built for and tested on the AYN Thor, with a live map on its bottom screen; similar ARM64 handhelds should work. The app prepares the games on the device from your own NTSC-U copy, no PC needed. Dolphin still does the graphics, sound and the rest of the Wii."
+}
